@@ -4,19 +4,20 @@ declare(strict_types = 1);
 
 namespace iio\libmergepdf\Driver;
 
+use Com\Tecnick\Pdf\Tcpdf;
 use iio\libmergepdf\Exception;
 use iio\libmergepdf\Source\SourceInterface;
 
+/**
+ * Merges using tecnickcom/tc-lib-pdf. The name is kept for backwards compatibility.
+ */
 final class TcpdiDriver implements DriverInterface
 {
-    /**
-     * @var \TCPDI
-     */
-    private $tcpdi;
-
-    public function __construct(?\TCPDI $tcpdi = null)
+    public function __construct()
     {
-        $this->tcpdi = $tcpdi ?: new \TCPDI;
+        if (!class_exists(Tcpdf::class)) {
+            throw new \LogicException('TcpdiDriver requires tecnickcom/tc-lib-pdf, run: composer require tecnickcom/tc-lib-pdf');
+        }
     }
 
     public function merge(SourceInterface ...$sources): string
@@ -24,27 +25,15 @@ final class TcpdiDriver implements DriverInterface
         $sourceName = '';
 
         try {
-            $tcpdi = clone $this->tcpdi;
+            $pdf = new Tcpdf();
 
             foreach ($sources as $source) {
                 $sourceName = $source->getName();
-                $pageCount = $tcpdi->setSourceData($source->getContents());
-                $pageNumbers = $source->getPages()->getPageNumbers() ?: range(1, $pageCount);
-
-                foreach ($pageNumbers as $pageNr) {
-                    $template = $tcpdi->importPage($pageNr);
-                    $size = $tcpdi->getTemplateSize($template);
-                    $tcpdi->SetPrintHeader(false);
-                    $tcpdi->SetPrintFooter(false);
-                    $tcpdi->AddPage(
-                        $size['w'] > $size['h'] ? 'L' : 'P',
-                        [$size['w'], $size['h']]
-                    );
-                    $tcpdi->useTemplate($template);
-                }
+                $sourceId = $pdf->setImportSourceData($source->getContents());
+                $pdf->appendDocument($sourceId, $source->getPages()->getPageNumbers() ?: null);
             }
 
-            return $tcpdi->Output('', 'S');
+            return $pdf->getOutPDFString();
         } catch (\Exception $e) {
             throw new Exception("'{$e->getMessage()}' in '$sourceName'", 0, $e);
         }

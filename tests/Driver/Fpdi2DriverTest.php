@@ -7,7 +7,7 @@ namespace iio\libmergepdf\Driver;
 use iio\libmergepdf\Exception;
 use iio\libmergepdf\Pages;
 use iio\libmergepdf\Source\SourceInterface;
-use setasign\Fpdi\Tcpdf\Fpdi;
+use setasign\Fpdi\Fpdi;
 use Prophecy\Argument;
 
 class Fpdi2DriverTest extends \PHPUnit\Framework\TestCase
@@ -20,9 +20,7 @@ class Fpdi2DriverTest extends \PHPUnit\Framework\TestCase
 
     public function testExceptionOnFailure()
     {
-        // Tcpdf generates warnings due to argument ordering with php 8
-        // suppressing errors is a dirty hack until tcpdf is patched
-        $fpdi =  @$this->prophesize(Fpdi::CLASS);
+        $fpdi = $this->prophesize(Fpdi::CLASS);
 
         $fpdi->setSourceFile(Argument::any())->willThrow(new \Exception('message'));
 
@@ -42,15 +40,12 @@ class Fpdi2DriverTest extends \PHPUnit\Framework\TestCase
 
         $fpdi->setSourceFile(Argument::any())->willReturn(2);
 
-        $fpdi->setPrintHeader(false)->shouldBeCalled();
-        $fpdi->setPrintFooter(false)->shouldBeCalled();
-
-        $fpdi->importPage(1)->willReturn('page_1');
+        $fpdi->importPage(1, Argument::cetera())->willReturn('page_1');
         $fpdi->getTemplateSize('page_1')->willReturn(['width' => 1, 'height' => 2]);
         $fpdi->AddPage('P', [1, 2])->shouldBeCalled();
         $fpdi->useTemplate('page_1')->shouldBeCalled();
 
-        $fpdi->importPage(2)->willReturn('page_2');
+        $fpdi->importPage(2, Argument::cetera())->willReturn('page_2');
         $fpdi->getTemplateSize('page_2')->willReturn(['width' => 2, 'height' => 1]);
         $fpdi->AddPage('L', [2, 1])->shouldBeCalled();
         $fpdi->useTemplate('page_2')->shouldBeCalled();

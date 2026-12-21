@@ -22,9 +22,7 @@ final class Fpdi2Driver implements DriverInterface
      */
     public function __construct($fpdi = null)
     {
-        // Tcpdf generates warnings due to argument ordering with php 8
-        // suppressing errors is a dirty hack until tcpdf is patched
-        $this->fpdi = $fpdi ?: @new FpdiTcpdf;
+        $this->fpdi = $fpdi ?: new FpdiFpdf;
 
         if (!($this->fpdi instanceof FpdiFpdf) && !($this->fpdi instanceof FpdiTcpdf)) {
             throw new \InvalidArgumentException('Constructor argument must be an FPDI instance.');
@@ -46,8 +44,10 @@ final class Fpdi2Driver implements DriverInterface
                 foreach ($pageNumbers as $pageNr) {
                     $template = $fpdi->importPage($pageNr, importExternalLinks: true);
                     $size = $fpdi->getTemplateSize($template);
-                    $fpdi->SetPrintHeader(false);
-                    $fpdi->SetPrintFooter(false);
+                    if ($fpdi instanceof FpdiTcpdf) {
+                        $fpdi->SetPrintHeader(false);
+                        $fpdi->SetPrintFooter(false);
+                    }
                     $fpdi->AddPage(
                         $size['width'] > $size['height'] ? 'L' : 'P',
                         [$size['width'], $size['height']]
