@@ -3,6 +3,20 @@ All notable changes to this project will be documented in this file.
 
 After some early deviations this project now adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Removed the `tecnickcom/tcpdf` dependency (#91). Requires PHP 8.0 or later.
+- `TcpdiDriver` now merges using `tecnickcom/tc-lib-pdf` (PHP 8.2 or later),
+  which must be installed separately. Its constructor no longer accepts a
+  `TCPDI` instance.
+- `Fpdi2Driver` uses FPDF (`setasign/fpdf`) instead of TCPDF by default.
+  A `setasign\Fpdi\Tcpdf\Fpdi` instance may still be injected if
+  `tecnickcom/tcpdf` is installed.
+
+### Removed
+- The bundled `tcpdi` library.
+
 ## [4.0.4] - 2020-12-06
 
 ### Fixed
