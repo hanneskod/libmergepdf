@@ -27,6 +27,6 @@
     "require-dev": {
         "tecnickcom/tc-lib-pdf": "^8.93",
         "phpunit/phpunit": "^7|^8",
-        "smalot/pdfparser": "~0.13"
+        "smalot/pdfparser": "^2.15"
     }
 }
